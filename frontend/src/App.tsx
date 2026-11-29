@@ -12,7 +12,7 @@ const AdminProfileContainer = lazy(() => import("./admin/container/page/profile/
 const AdminHomeContainer = lazy(() => import("./admin/container/page/Container"));
 const EditBlogContainer = lazy(() => import("./admin/container/page/blogs_id_edit/Container"));
 const TrajectoryPageContainer = lazy(() => import("./trajectory/container/page/Container"));
-import 'highlight.js/styles/github.css'; 
+import 'highlight.js/styles/github-dark.css'; 
 
 import { BrowserRouter as Router, Route, Routes } from "react-router-dom";
 import "./App.css";

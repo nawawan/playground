@@ -58,3 +58,47 @@ export const Mermaid: Story = {
         expect(canvasElement.ownerDocument.body.textContent).not.toContain('Syntax error in text');
     },
 };
+
+const gfmMarkdown = `# GFM
+
+\`\`\`rust
+fn main() {}
+\`\`\`
+
+\`\`\`
+plain
+\`\`\`
+
+| a | b |
+|:---|---:|
+| 1 | 2 |
+
+- [x] done
+- [ ] todo
+
+~~gone~~ text[^1]
+
+[^1]: note
+`;
+
+export const Gfm: Story = {
+    args: {
+        id: "test",
+        tag: "TECH",
+        markdown: gfmMarkdown,
+        onSave: async () => {},
+    },
+    play: async ({ canvasElement }) => {
+        const rust = canvasElement.querySelector('pre > code.language-rust');
+        expect(rust).toHaveClass('hljs');
+        expect(rust?.querySelector('span.hljs-keyword')).toHaveTextContent('fn');
+        expect(canvasElement.querySelectorAll('pre > code.hljs')).toHaveLength(2);
+        expect(canvasElement.querySelector('table td')).toHaveTextContent('1');
+        // 列揃え (|:---|---:|) は sanitize 後も残る
+        expect(canvasElement.querySelector('table th:nth-child(2)')).toHaveStyle({ textAlign: 'right' });
+        expect(canvasElement.querySelectorAll('input[type="checkbox"]')).toHaveLength(2);
+        expect(canvasElement.querySelector('input[type="checkbox"][checked]')).not.toBeNull();
+        expect(canvasElement.querySelector('del')).toHaveTextContent('gone');
+        expect(canvasElement.querySelector('.footnote-definition')).toHaveTextContent('note');
+    },
+};

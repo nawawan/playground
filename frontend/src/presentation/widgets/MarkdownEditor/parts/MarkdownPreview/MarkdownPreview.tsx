@@ -39,6 +39,22 @@ const MarkdownPreview = ({ html }: MarkdownPreviewProps) => {
                 overflowX: 'auto',
                 '& code': { backgroundColor: 'transparent', padding: 0 },
             },
+            // 公開ページ (blog/presentation/MarkdownHtml) と同じ表のスタイル
+            '& table': {
+                width: '100%',
+                borderCollapse: 'collapse',
+                mb: 2,
+            },
+            '& th, & td': {
+                border: '1px solid',
+                borderColor: 'grey.300',
+                px: 1.5,
+                py: 1,
+            },
+            '& th': {
+                bgcolor: 'grey.100',
+                fontWeight: 600,
+            },
             '& img': {
                 maxWidth: '100%',
                 height: 'auto',

@@ -1,5 +1,5 @@
 import type { Preview } from '@storybook/react-vite';
-import 'highlight.js/styles/github.css';
+import 'highlight.js/styles/github-dark.css';
 
 // Geist Mono
 const link = document.createElement('link');

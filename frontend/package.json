@@ -30,8 +30,6 @@
     "hono": "^4.12.10",
     "jose": "^6.2.3",
     "maplibre-gl": "^6.0.0",
-    "marked": "^18.0.3",
-    "marked-highlight": "^2.2.4",
     "mermaid": "^12.4.0",
     "react": "^19.1.1",
     "react-dom": "^19.1.1",

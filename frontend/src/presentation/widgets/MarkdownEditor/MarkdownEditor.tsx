@@ -1,22 +1,4 @@
 import { useState, useRef, useCallback, useEffect } from 'react';
-import { Marked } from 'marked';
-import { markedHighlight } from 'marked-highlight';
-import hljs from 'highlight.js/lib/core';
-import bash from 'highlight.js/lib/languages/bash';
-import css from 'highlight.js/lib/languages/css';
-import diff from 'highlight.js/lib/languages/diff';
-import dockerfile from 'highlight.js/lib/languages/dockerfile';
-import go from 'highlight.js/lib/languages/go';
-import javascript from 'highlight.js/lib/languages/javascript';
-import json from 'highlight.js/lib/languages/json';
-import markdown from 'highlight.js/lib/languages/markdown';
-import python from 'highlight.js/lib/languages/python';
-import rust from 'highlight.js/lib/languages/rust';
-import sql from 'highlight.js/lib/languages/sql';
-import typescript from 'highlight.js/lib/languages/typescript';
-import xml from 'highlight.js/lib/languages/xml';
-import yaml from 'highlight.js/lib/languages/yaml';
-import sanitizeHtml from 'sanitize-html';
 import { Box, Button, CircularProgress, MenuItem, Select, type SelectChangeEvent, Stack, styled } from '@mui/material';
 import EditorPane from './parts/EditorPane/EditorPane';
 import MarkdownPreview from './parts/MarkdownPreview/MarkdownPreview';
@@ -24,36 +6,7 @@ import InlineEditableField from '../../primitive/InlineEditableField/InlineEdita
 import Snackbar from '../../primitive/Snackbar/Snackbar';
 import { MarkdownEditorSchema } from './validation/SubmitBlogValidation';
 import { BLOG_TAGS } from '../../../shared/types/blog';
-
-hljs.registerLanguage('bash', bash);
-hljs.registerLanguage('css', css);
-hljs.registerLanguage('diff', diff);
-hljs.registerLanguage('dockerfile', dockerfile);
-hljs.registerLanguage('go', go);
-hljs.registerLanguage('javascript', javascript);
-hljs.registerLanguage('json', json);
-hljs.registerLanguage('markdown', markdown);
-hljs.registerLanguage('python', python);
-hljs.registerLanguage('rust', rust);
-hljs.registerLanguage('sql', sql);
-hljs.registerLanguage('typescript', typescript);
-hljs.registerLanguage('xml', xml);
-hljs.registerLanguage('yaml', yaml);
-
-const marked = new Marked(
-    markedHighlight({
-        emptyLangClass: 'hljs',
-        langPrefix: 'hljs language-',
-        highlight(code, lang) {
-            const language = hljs.getLanguage(lang) ? lang : 'plaintext';
-            try {
-                return hljs.highlight(code, { language }).value;
-            } catch {
-                return code;
-            }
-        },
-    })
-);
+import { renderMarkdown } from './renderMarkdown';
 
 const StyledButton = styled(Button)({
     backgroundColor: '#4f46e5',
@@ -99,29 +52,18 @@ const MarkdownEditor = (props: MarkdownEditorProps) => {
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
 
-    const updateMarkdown = useCallback(async (text: string) => {
+    const updateMarkdown = useCallback((text: string) => {
         setMarkdown(text);
-        const rawHtml = await marked.parse(text);
-        const sanitizedHtml = sanitizeHtml(rawHtml, {
-            allowedTags: sanitizeHtml.defaults.allowedTags.concat(['pre', 'code', 'span', 'img']),
-            disallowedTagsMode: 'recursiveEscape',
-            allowedAttributes: {
-                ...sanitizeHtml.defaults.allowedAttributes,
-                code: ['class'],
-                span: ['class'],
-                img: ['src', 'alt', 'title', 'width', 'height'],
-            },
-        });
         onSaveTemporary?.(text);
-        setHtml(sanitizedHtml);
+        setHtml(renderMarkdown(text));
     }, [onSaveTemporary]);
 
-    const handleChange = async (e: React.ChangeEvent<HTMLTextAreaElement>) => {
-        await updateMarkdown(e.target.value);
+    const handleChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
+        updateMarkdown(e.target.value);
     };
 
-    const handleInsert = useCallback(async (newMarkdown: string, cursorPos: number) => {
-        await updateMarkdown(newMarkdown);
+    const handleInsert = useCallback((newMarkdown: string, cursorPos: number) => {
+        updateMarkdown(newMarkdown);
         requestAnimationFrame(() => {
             if (textareaRef.current) {
                 textareaRef.current.selectionStart = cursorPos;
