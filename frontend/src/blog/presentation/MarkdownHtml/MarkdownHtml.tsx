@@ -1,6 +1,6 @@
 import { useRef } from "react";
 import { Box } from "@mui/material";
-import { useMermaid } from "./useMermaid";
+import { useMermaid } from "../../../presentation/hooks/useMermaid";
 
 export type MarkdownHtmlProps = {
   htmlBody: string;
