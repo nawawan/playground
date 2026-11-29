@@ -7,7 +7,7 @@ import {
   type MazePlayPageProps,
   type MoveDirection,
 } from "../../../presentation/page/play/MazePlayPage";
-import { Direction, MazeGame } from "../../../wasm/pkg/wasm.js";
+import { Direction, MazeGame } from "../../../../../wasm/pkg/wasm.js";
 
 const DIRECTION_MAP: Record<MoveDirection, Direction> = {
   up: Direction.Up,

@@ -1,7 +1,7 @@
 use wasm_bindgen::prelude::*;
 use web_sys::CanvasRenderingContext2d;
 
-use crate::dom;
+use crate::maze::dom;
 
 use super::wall_grid::{self, DOWN, LEFT, RIGHT, UP};
 

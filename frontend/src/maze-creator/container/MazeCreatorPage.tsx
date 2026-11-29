@@ -30,7 +30,7 @@ import {
   draw_random_maze,
   draw_random_maze_tiles,
   MazeType,
-} from "../wasm/pkg/wasm.js";
+} from "../../../wasm/pkg/wasm.js";
 import type { MazePlayLocationState } from "../presentation/page/play/MazePlayPage";
 
 type GridParams = {

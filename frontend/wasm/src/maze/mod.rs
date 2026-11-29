@@ -1,17 +1,16 @@
-mod algo;
+//! 迷路生成・描画用のモジュール。canvas への描画まで wasm 側で行う。
+pub mod algo;
 mod dom;
-mod maze;
+pub mod draw_shape;
+pub mod maze_game;
+pub mod random_maze;
+pub mod single_stroke_maze;
+pub mod tile_grid;
+pub mod wall_grid;
+
 use wasm_bindgen::prelude::*;
 
-use crate::algo::shape::Point;
-use crate::maze::{random_maze, single_stroke_maze};
-
-#[wasm_bindgen(start)]
-pub fn start() {
-    #[cfg(debug_assertions)]
-    console_error_panic_hook::set_once();
-    wasm_logger::init(wasm_logger::Config::new(log::Level::Error));
-}
+use algo::shape::Point;
 
 #[wasm_bindgen]
 pub enum MazeType {
@@ -64,7 +63,7 @@ pub fn draw_maze(
 // プレイ画面や別の描画スタイル(2Dタイル表示など)に引き継げる。
 #[wasm_bindgen]
 pub fn create_random_maze(canvas_id: String, row: usize, col: usize, space: f64) -> Vec<u8> {
-    let walls = maze::wall_grid::generate_walls(row, col);
+    let walls = wall_grid::generate_walls(row, col);
     draw_random_maze(canvas_id, walls.clone(), row, col, space);
     walls
 }
@@ -84,7 +83,7 @@ pub fn draw_random_maze(canvas_id: String, walls: Vec<u8>, row: usize, col: usiz
     ctx.clear_rect(0.0, 0.0, width, height);
     ctx.begin_path();
     ctx.rect(0.0, 0.0, width, height);
-    maze::wall_grid::draw_walls(&ctx, &walls, row, col, space);
+    wall_grid::draw_walls(&ctx, &walls, row, col, space);
     ctx.stroke();
 }
 
@@ -103,5 +102,5 @@ pub fn draw_random_maze_tiles(
     }
 
     let ctx = dom::fetch_2d_context(&canvas_id);
-    maze::tile_grid::draw_tiles(&ctx, &walls, row, col, tile_size);
+    tile_grid::draw_tiles(&ctx, &walls, row, col, tile_size);
 }

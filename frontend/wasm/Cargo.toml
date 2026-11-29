@@ -1,7 +1,7 @@
 [package]
 name = "wasm"
 version = "0.1.0"
-description = "Create maze by wasm"
+description = "Shared wasm library for the frontend (maze creator, markdown rendering)"
 edition = "2024"
 
 [lib]
@@ -17,6 +17,8 @@ getrandom = { version = "0.2.15", features = ["js"] }
 console_error_panic_hook = "0.1"
 wasm-logger = "0.2.0"
 log = "0.4.28"
+# backend (backend/Cargo.toml) と同じバージョンに揃えること
+pulldown-cmark = { version = "=0.13.3", default-features = false, features = ["html"] }
 
 
 [dependencies.web-sys]
