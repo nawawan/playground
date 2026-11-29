@@ -2,7 +2,15 @@ use async_shutdown::ShutdownManager;
 use aws_config::{BehaviorVersion, Region};
 use aws_sdk_s3::Client;
 use aws_sdk_s3::config::Credentials;
-use axum::{Json, Router, extract::State, http::StatusCode, routing::get, routing::post};
+use axum::{
+    Json, Router,
+    extract::{DefaultBodyLimit, State},
+    http::StatusCode,
+    routing::get,
+    routing::patch,
+    routing::post,
+    routing::put,
+};
 use dotenv::dotenv;
 use serde_json;
 use sqlx::PgPool;
@@ -46,6 +54,7 @@ async fn main() {
         .nest("/health", create_health_router(pool))
         .nest("/api", create_blog_router(service.clone()))
         .nest("/api", create_trajectory_router(service.clone()))
+        .nest("/api", create_user_router(service.clone()))
         .fallback(fallback);
     let port = env::var("PORT").unwrap_or_else(|_| "8080".to_string());
     let listener = tokio::net::TcpListener::bind(format!("0.0.0.0:{}", port))
@@ -79,14 +88,71 @@ fn create_blog_router(service: Arc<Service>) -> Router {
     Router::new().nest("/blogs", blog_routers)
 }
 
+// axum's default body limit is 2MB, which GPX files easily exceed.
+// Cloud Run rejects requests over 32MB, so stay below that.
+const GPX_UPLOAD_BODY_LIMIT: usize = 30 * 1024 * 1024;
+
+// A photo upload is one request; Cloud Run rejects requests over 32MB. The
+// per-file limit (20MB) is enforced by the photo service.
+const PHOTO_UPLOAD_BODY_LIMIT: usize = 30 * 1024 * 1024;
+
 fn create_trajectory_router(service: Arc<Service>) -> Router {
+    let activity_routers = Router::new()
+        .route(
+            "/",
+            get(Handler::list_activities)
+                .post(Handler::upload_gpx)
+                .layer(DefaultBodyLimit::max(GPX_UPLOAD_BODY_LIMIT)),
+        )
+        .route("/{id}", patch(Handler::update_activity))
+        .route("/{id}/trajectory", get(Handler::get_activity_trajectory))
+        .route(
+            "/{id}/photos",
+            get(Handler::list_activity_photos)
+                .post(Handler::upload_photos)
+                .layer(DefaultBodyLimit::max(PHOTO_UPLOAD_BODY_LIMIT)),
+        )
+        .fallback(api_fallback)
+        .with_state(service.clone());
+
+    let travel_routers = Router::new()
+        .route("/", get(Handler::list_travels).post(Handler::create_travel))
+        .route(
+            "/{id}",
+            patch(Handler::update_travel).delete(Handler::delete_travel),
+        )
+        .fallback(api_fallback)
+        .with_state(service.clone());
+
+    let photo_routers = Router::new()
+        .route("/", get(Handler::list_photos))
+        .route(
+            "/{id}",
+            patch(Handler::place_photo).delete(Handler::delete_photo),
+        )
+        .fallback(api_fallback)
+        .with_state(service.clone());
+
     let trajectory_routers = Router::new()
-        .route("/upload", post(Handler::upload_gpx))
-        .route("/", get(Handler::list_activities))
+        .route("/", get(Handler::list_trajectories))
         .fallback(api_fallback)
         .with_state(service);
 
-    Router::new().nest("/trajectory", trajectory_routers)
+    Router::new()
+        .nest("/activities", activity_routers)
+        .nest("/trajectories", trajectory_routers)
+        .nest("/travels", travel_routers)
+        .nest("/photos", photo_routers)
+}
+
+fn create_user_router(service: Arc<Service>) -> Router {
+    let user_routers = Router::new()
+        .route("/", put(Handler::update_user))
+        .route("/{name}", get(Handler::get_user))
+        .fallback(api_fallback)
+        .with_state(service);
+
+    Router::new().nest("/users", user_routers)
 }
 
 fn create_health_router(pool: PgPool) -> Router {

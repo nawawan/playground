@@ -1,5 +1,9 @@
-import type { ActivityResponse } from "../../shared/types/trajectory";
-import type { TrajectoryActivity } from "./types";
+import type {
+    ActivityResponse,
+    PhotoResponse,
+    TravelResponse,
+} from "../../shared/types/trajectory";
+import type { TrajectoryActivity, TrajectoryPhoto, Travel } from "./types";
 
 export const toTrajectoryActivity = (activity: ActivityResponse): TrajectoryActivity => ({
     id: activity.id,
@@ -16,5 +20,22 @@ export const toTrajectoryActivity = (activity: ActivityResponse): TrajectoryActi
     zoom: 1,
     track: activity.trajectory?.coordinates ?? [],
     elevation: activity.elevations ?? [],
+    travelId: activity.travel_id ?? null,
     photos: [],
+});
+
+export const toTravel = (travel: TravelResponse): Travel => ({ id: travel.id, name: travel.name });
+
+export const toTrajectoryPhoto = (photo: PhotoResponse): TrajectoryPhoto => ({
+    id: photo.id,
+    activityId: photo.activity_id,
+    url: photo.url,
+    thumbnailUrl: photo.thumbnail_url,
+    distanceM: photo.distance_m,
+    lng: photo.lng,
+    lat: photo.lat,
+    source: photo.position_source,
+    takenAt: photo.taken_at,
+    // Resolved against the track that is currently shown (see domain/photoPosition).
+    at: null,
 });

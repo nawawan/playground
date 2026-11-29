@@ -14,19 +14,20 @@ type TrajectoryPageContainerProps = {
 };
 
 const TrajectoryPageContent = ({ canUpload }: { canUpload: boolean }) => {
-  const { activeActivity, loading } = useTrajectoryPageState();
-  const status = loading ? "loading" : activeActivity ? "ready" : "empty";
+  const { activities, loading, viewMode } = useTrajectoryPageState();
+  const status = loading ? "loading" : activities.length > 0 ? "ready" : "empty";
 
   return (
     <TrajectoryPage
       Header={<HeaderContainer canUpload={canUpload} />}
-      ImagePanel={<ImagePanelContainer />}
+      ImagePanel={<ImagePanelContainer canUpload={canUpload} />}
       MapArea={<MapAreaContainer />}
-      TrajectoryDetail={<TrajectoryDetailContainer />}
+      TrajectoryDetail={<TrajectoryDetailContainer canUpload={canUpload} />}
       TrajectoryHeight={<TrajectoryHeightContainer />}
       TrajectorySideBar={<TrajectorySideBarContainer canUpload={canUpload} />}
       UploadModal={canUpload ? <UploadModalContainer /> : null}
       status={status}
+      viewMode={viewMode}
     />
   );
 };
