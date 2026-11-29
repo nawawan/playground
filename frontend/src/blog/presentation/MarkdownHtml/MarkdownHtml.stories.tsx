@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import { expect, waitFor } from "storybook/test";
 
 import MarkdownHtml from "./MarkdownHtml";
 
@@ -58,5 +59,49 @@ function hello(name: string): string {
 export const Default: Story = {
   args: {
     htmlBody: sampleHtmlBody,
+  },
+};
+
+// バックエンド (pulldown-cmark) は ```mermaid を <pre><code class="language-mermaid"> として出力する。
+const mermaidHtmlBody = `
+<h2>Mermaid</h2>
+<p>フローチャート:</p>
+<pre><code class="language-mermaid">flowchart LR
+  A[記事を書く] --&gt; B{公開する?}
+  B -- Yes --&gt; C[ブログに表示]
+  B -- No --&gt; D[下書き保存]
+</code></pre>
+<p>シーケンス図:</p>
+<pre><code class="language-mermaid">sequenceDiagram
+  participant U as User
+  participant F as Frontend
+  participant B as Backend
+  U-&gt;&gt;F: 記事を開く
+  F-&gt;&gt;B: GET /blogs/:id
+  B--&gt;&gt;F: content_html
+  F--&gt;&gt;U: 図を描画
+</code></pre>
+<p>構文エラーの図はコードブロックのまま残る:</p>
+<pre><code class="language-mermaid">this is not mermaid
+</code></pre>
+<pre><code class="language-rust">fn main() {}
+</code></pre>
+`;
+
+export const Mermaid: Story = {
+  args: {
+    htmlBody: mermaidHtmlBody,
+  },
+  play: async ({ canvasElement }) => {
+    await waitFor(
+      () => expect(canvasElement.querySelectorAll(".mermaid svg")).toHaveLength(2),
+      { timeout: 10000 },
+    );
+    // 不正な図と mermaid 以外のコードブロックはそのまま
+    expect(canvasElement.querySelectorAll("pre > code.language-mermaid")).toHaveLength(1);
+    expect(canvasElement.querySelector("pre > code.language-rust")).not.toBeNull();
+    expect(canvasElement.textContent).toContain("記事を書く");
+    // 構文エラー時に mermaid のエラー表示 SVG がページに残らない
+    expect(canvasElement.ownerDocument.body.textContent).not.toContain("Syntax error in text");
   },
 };

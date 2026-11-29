@@ -1,12 +1,18 @@
+import { useRef } from "react";
 import { Box } from "@mui/material";
+import { useMermaid } from "../../../presentation/hooks/useMermaid";
 
 export type MarkdownHtmlProps = {
   htmlBody: string;
 };
 
 export const MarkdownHtml = (props: MarkdownHtmlProps) => {
+  const ref = useRef<HTMLDivElement>(null);
+  useMermaid(ref, props.htmlBody);
+
   return (
     <Box
+      ref={ref}
       dangerouslySetInnerHTML={{ __html: props.htmlBody }}
       sx={{
         lineHeight: 1.8,
@@ -89,6 +95,14 @@ export const MarkdownHtml = (props: MarkdownHtmlProps) => {
         "& th": {
           bgcolor: "grey.100",
           fontWeight: 600,
+        },
+
+        "& .mermaid": {
+          display: "flex",
+          justifyContent: "center",
+          overflowX: "auto",
+          my: 2,
+          "& svg": { maxWidth: "100%", height: "auto" },
         },
 
         "& hr": {
