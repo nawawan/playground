@@ -39,7 +39,7 @@ const featureBoundaries = [
 ]
 
 export default tseslint.config([
-  globalIgnores(['dist', 'src/maze-creator/wasm/pkg', 'worker-configuration.d.ts']),
+  globalIgnores(['dist', 'wasm/pkg', 'worker-configuration.d.ts']),
   {
     files: ['**/*.{ts,tsx}'],
     extends: [

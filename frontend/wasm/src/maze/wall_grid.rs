@@ -1,6 +1,6 @@
 use web_sys::CanvasRenderingContext2d;
 
-use crate::algo::kruskal;
+use crate::maze::algo::kruskal;
 
 pub const UP: u8 = 1 << 0;
 pub const RIGHT: u8 = 1 << 1;

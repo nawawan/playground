@@ -1,8 +1,8 @@
 use web_sys::CanvasRenderingContext2d;
 
-use crate::{
+use crate::maze::{
     algo::{grid, kruskal},
-    maze::draw_shape::set_grid_boundary,
+    draw_shape::set_grid_boundary,
 };
 
 pub fn validate(row: usize, col: usize, space: f64) -> bool {

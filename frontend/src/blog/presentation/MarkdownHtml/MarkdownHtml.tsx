@@ -1,5 +1,6 @@
 import { useRef } from "react";
 import { Box } from "@mui/material";
+import { useHighlight } from "../../../presentation/hooks/useHighlight";
 import { useMermaid } from "../../../presentation/hooks/useMermaid";
 
 export type MarkdownHtmlProps = {
@@ -8,6 +9,7 @@ export type MarkdownHtmlProps = {
 
 export const MarkdownHtml = (props: MarkdownHtmlProps) => {
   const ref = useRef<HTMLDivElement>(null);
+  useHighlight(ref, props.htmlBody);
   useMermaid(ref, props.htmlBody);
 
   return (

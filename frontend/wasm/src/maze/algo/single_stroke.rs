@@ -1,4 +1,4 @@
-use crate::algo::{kruskal, shape::Point};
+use crate::maze::algo::{kruskal, shape::Point};
 use std::{collections::VecDeque, mem::swap};
 
 #[derive(Clone, Copy)]
@@ -216,7 +216,7 @@ fn get_random_bool() -> bool {
 
 // #[cfg(test)]
 // mod tests {
-//     use crate::algo::single_stroke::shift_vertical;
+//     use crate::maze::algo::single_stroke::shift_vertical;
 //     use rstest::*;
 
 //     use super::Offset;

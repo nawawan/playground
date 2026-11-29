@@ -101,6 +101,11 @@ export const Mermaid: Story = {
     expect(canvasElement.querySelectorAll("pre > code.language-mermaid")).toHaveLength(1);
     expect(canvasElement.querySelector("pre > code.language-rust")).not.toBeNull();
     expect(canvasElement.textContent).toContain("記事を書く");
+    // mermaid 以外のコードブロックは highlight.js でハイライトされる
+    const rust = canvasElement.querySelector("pre > code.language-rust");
+    expect(rust).toHaveClass("hljs");
+    expect(rust?.querySelector("span.hljs-keyword")).toHaveTextContent("fn");
+    expect(canvasElement.querySelector("pre > code.language-mermaid")).not.toHaveClass("hljs");
     // 構文エラー時に mermaid のエラー表示 SVG がページに残らない
     expect(canvasElement.ownerDocument.body.textContent).not.toContain("Syntax error in text");
   },

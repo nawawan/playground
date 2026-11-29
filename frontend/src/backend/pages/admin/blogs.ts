@@ -5,7 +5,7 @@ import { zValidator } from '@hono/zod-validator';
 import * as Sentry from '@sentry/cloudflare';
 import { accessAuth } from '../../middleware/auth';
 
-import { type BlogDetails, type BlogResponse } from '../../../shared/types/blog';
+import { type BlogMetadata, type BlogResponse } from '../../../shared/types/blog';
 
 const JWT_HEADER = "Cf-Access-Jwt-Assertion";
 
@@ -42,8 +42,9 @@ blogs.get('/:id',
     async (c) => {
     const { id } = c.req.valid('param');
 
-    const blogWithContent: BlogDetails = await BlogService.getBlogWithContent(c.env.API_URL, c.env.BLOG_BUCKET, id);
-    return c.json(blogWithContent);
+    // 編集画面が使うのは公開状態・タイトル・slug・タグだけ (本文は /api/blogs/:id/md から取る)。
+    const blog: BlogMetadata = await BlogService.getBlogMetadata(c.env.API_URL, id);
+    return c.json(blog);
 });
 
 blogs.post('/:id/md',

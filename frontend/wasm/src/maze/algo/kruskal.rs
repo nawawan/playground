@@ -1,9 +1,9 @@
 use rand::SeedableRng;
 use rand::prelude::*;
 
-use crate::algo::grid::grid_edges;
-use crate::algo::shape::Point;
-use crate::algo::unionfind::UnionFind;
+use crate::maze::algo::grid::grid_edges;
+use crate::maze::algo::shape::Point;
+use crate::maze::algo::unionfind::UnionFind;
 
 pub enum KruskalResultEdge {
     Used,

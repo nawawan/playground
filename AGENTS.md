@@ -1,7 +1,7 @@
 # Repository Guidelines
 
 ## Project Structure & Module Organization
-- `frontend/`: React + TypeScript app (Vite). Source in `src/`, assets in `public/`, optional WASM helpers in `wasm/` (Rust targeting WebAssembly).
+- `frontend/`: React + TypeScript app (Vite). Source in `src/`, assets in `public/`, shared WASM library in `frontend/wasm/` (Rust targeting WebAssembly: maze, markdown).
 - `nginx/`: Containerized reverse proxy forwarding to the Vite dev server.
 - `compose.yaml`: Local orchestration for `nginx` and `frontend`.
 - Root `Dockerfile`: Base image helpers for the stack (see service-level Dockerfiles as primary).

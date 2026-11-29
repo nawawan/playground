@@ -1,6 +1,6 @@
 use web_sys::CanvasRenderingContext2d;
 
-use crate::{algo::single_stroke, maze::draw_shape::draw_lines};
+use crate::maze::{algo::single_stroke, draw_shape::draw_lines};
 
 pub fn validate(row: usize, col: usize, space: f64) -> bool {
     if row == 0 || col == 0 || !space.is_finite() || space <= 0.0 {
