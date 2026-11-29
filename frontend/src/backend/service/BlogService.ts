@@ -1,4 +1,12 @@
-import { type BlogDetails, type BlogResponse } from "../../shared/types/blog";
+import { type BlogDetails, type BlogMetadata, type BlogResponse } from "../../shared/types/blog";
+
+const toBlogMetadata = (blog: BlogResponse): BlogMetadata => ({
+    id: blog.id,
+    title: blog.title,
+    slug: blog.slug === "" ? undefined : blog.slug,
+    status: blog.status,
+    tag: blog.tag,
+});
 
 export const BlogService = {
     async getBlogs(apiUrl: string, status?: string, tag?: string) : Promise<BlogResponse[]> {
@@ -56,14 +64,17 @@ export const BlogService = {
                 throw new Error("Failed to fetch blog content: " + (e instanceof Error ? e.message : String(e)));
             });
 
-        return {
-            id: blog.id,
-            title: blog.title,
-            slug: blog.slug === "" ? undefined : blog.slug,
-            content_html: content,
-            status: blog.status,
-            tag: blog.tag,
-        };
+        return { ...toBlogMetadata(blog), content_html: content };
+    },
+
+    // 本文 (R2 の HTML) を読まずにメタデータだけ返す。
+    // 未保存の下書きは R2 に本文がまだ無いので、getBlogWithContent だと失敗する。
+    async getBlogMetadata(apiUrl: string, id: string): Promise<BlogMetadata> {
+        const blog = await BlogService.getBlogById(apiUrl, id)
+            .catch((e) => {
+                throw new Error("Failed to fetch blog by id: " + (e instanceof Error ? e.message : String(e)));
+            });
+        return toBlogMetadata(blog);
     },
 
     async createBlogId(apiUrl: string, jwt: string) : Promise<string> {

@@ -11,13 +11,16 @@ export type BlogResponse = {
     tag?: string;
 };
 
-export type BlogDetails = {
+export type BlogMetadata = {
     id: string;
     title: string;
     slug?: string;
-    content_html: string;
     status: string;
     tag?: string;
-}
+};
+
+export type BlogDetails = BlogMetadata & {
+    content_html: string;
+};
 
 export type BlogNotFoundReason = "missing" | "unpublished";

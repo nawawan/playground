@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import * as Sentry from '@sentry/react';
 import type { MarkdownEditorProps } from '../../../../../../presentation/widgets/MarkdownEditor/MarkdownEditor';
-import type { BlogDetails } from '../../../../../../shared/types/blog';
+import type { BlogMetadata } from '../../../../../../shared/types/blog';
 import { useDebouncedCallback } from 'use-debounce';
 
 const useGenerateProps = (article_id: string): MarkdownEditorProps & { loaded: boolean } => {
@@ -33,7 +33,7 @@ const useGenerateProps = (article_id: string): MarkdownEditorProps & { loaded: b
             try {
                 const res = await fetch(`/api/admin/blogs/${article_id}`);
                 if (!res.ok) return;
-                const blog: BlogDetails = await res.json();
+                const blog: BlogMetadata = await res.json();
                 setIsPublished(blog.status === 'PUBLISHED');
                 setTitle(blog.title);
                 setSlug(blog.slug);
