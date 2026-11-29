@@ -1,13 +1,27 @@
 import { type BlogDetails, type BlogResponse } from "../../shared/types/blog";
 
 export const BlogService = {
-    async getBlogs(apiUrl: string, status?: string, tag?: string) : Promise<BlogResponse[]> {
+    // 公開済みの記事だけを返す (backend 側で PUBLISHED に固定されている)。
+    async getBlogs(apiUrl: string, tag?: string) : Promise<BlogResponse[]> {
         const url = new URL(`${apiUrl}/api/blogs`);
-        if (status) url.searchParams.set('status', status);
         if (tag) url.searchParams.set('tag', tag);
         const response = await fetch(url.toString());
         if (!response.ok) {
             throw new Error('Failed to fetch blogs');
+        }
+        const json = await response.json<{ data: { blogs: BlogResponse[] } }>();
+        return json.data.blogs;
+    },
+
+    // 管理画面用。下書きを含む全記事を返す。backend が JWT と admin ロールを検証する。
+    async getAdminBlogs(apiUrl: string, jwt: string, tag?: string) : Promise<BlogResponse[]> {
+        const url = new URL(`${apiUrl}/api/admin/blogs`);
+        if (tag) url.searchParams.set('tag', tag);
+        const response = await fetch(url.toString(), {
+            headers: { 'Cf-Access-Jwt-Assertion': jwt },
+        });
+        if (!response.ok) {
+            throw new Error('Failed to fetch admin blogs');
         }
         const json = await response.json<{ data: { blogs: BlogResponse[] } }>();
         return json.data.blogs;

@@ -45,7 +45,7 @@ export const useGenerateProps = (): HomePageProps => {
         let cancelled = false;
         const fetchData = async () => {
             try {
-                const res = await fetch("/api/blogs?status=PUBLISHED");
+                const res = await fetch("/api/blogs");
                 if (!res.ok) throw new Error("Failed to fetch blogs");
                 const data = (await res.json()) as BlogResponse[];
                 // API の並び順は保証されないため published_at の降順に並べ替える

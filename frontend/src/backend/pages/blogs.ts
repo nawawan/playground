@@ -19,10 +19,9 @@ const blogs = new Hono<{ Bindings: Env }>();
 
 blogs.get('/', async (c) => {
     const apiUrl = c.env.API_URL;
-    const status = c.req.query('status');
     const tag = c.req.query('tag');
 
-    const resp: BlogResponse[] = await BlogService.getBlogs(apiUrl, status, tag);
+    const resp: BlogResponse[] = await BlogService.getBlogs(apiUrl, tag);
     return c.json(resp);
 });
 
@@ -40,17 +39,6 @@ blogs.get('/:id',
         return c.json({ error: 'Not Found', reason: 'unpublished' }, 404);
     }
     return c.json(blogWithContent);
-});
-
-blogs.get('/:id/md', 
-    zValidator('param', z.object({ id: z.string() })),
-    async (c) => {
-
-    const { id } = c.req.valid('param');
-    const markdown = await BlogService.getBlogDraft(c.env.BLOG_BUCKET, id);
-    console.log(id + ": " + markdown);
-
-    return c.json(markdown);
 });
 
 export default blogs;

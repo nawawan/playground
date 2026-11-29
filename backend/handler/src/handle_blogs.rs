@@ -18,19 +18,56 @@ use usecase::service::blog::blog_service::BlogService;
 use usecase::service::service::Service;
 
 impl Handler {
+    // 認証なしで呼べる一覧。下書きを返さないよう status は PUBLISHED に固定する。
     pub async fn list_blogs(
         Query(params): Query<HashMap<String, String>>,
         state: State<Arc<Service>>,
     ) -> Json<serde_json::Value> {
-        let year = params.get("year");
-        let month = params.get("month");
-        let status = params.get("status").cloned().map(BlogStatus::from);
-        let tag = params.get("tag");
+        let blogs = state
+            .0
+            .list_blogs(
+                params.get("year"),
+                params.get("month"),
+                Some(BlogStatus::Published),
+                params.get("tag"),
+            )
+            .await;
 
-        let service = state.0.clone();
+        Self::blogs_json(blogs)
+    }
 
-        let blogs = service.list_blogs(year, month, status, tag).await;
+    // 管理画面用の一覧。下書きも含め、status で絞り込める。
+    pub async fn list_admin_blogs(
+        user: AuthorizedUser,
+        Query(params): Query<HashMap<String, String>>,
+        state: State<Arc<Service>>,
+    ) -> Result<Json<serde_json::Value>, UsecaseError> {
+        if let Err(e) = helper::validate_admin(&user) {
+            error!("Permission denied: {}", e.error.message);
+            return Err(e);
+        }
 
+        let status = match params.get("status").map(String::as_str) {
+            None => None,
+            Some("DRAFT") => Some(BlogStatus::Draft),
+            Some("PUBLISHED") => Some(BlogStatus::Published),
+            Some(_) => return Err(UsecaseError::bad_request("Invalid blog status")),
+        };
+
+        let blogs = state
+            .0
+            .list_blogs(
+                params.get("year"),
+                params.get("month"),
+                status,
+                params.get("tag"),
+            )
+            .await;
+
+        Ok(Self::blogs_json(blogs))
+    }
+
+    fn blogs_json(blogs: Vec<usecase::model::blog::Blog>) -> Json<serde_json::Value> {
         Json(serde_json::json!({
             "status": "success",
             "data": {

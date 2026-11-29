@@ -97,7 +97,7 @@ app.get('/sitemap.xml', async (c) => {
     return c.body('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"></urlset>\n');
   }
   const origin = new URL(c.req.url).origin;
-  const publishedBlogs: BlogResponse[] = await BlogService.getBlogs(c.env.API_URL, 'PUBLISHED').catch(() => []);
+  const publishedBlogs: BlogResponse[] = await BlogService.getBlogs(c.env.API_URL).catch(() => []);
 
   const urls: { loc: string; lastmod?: string }[] = [
     { loc: `${origin}/` },
@@ -121,7 +121,7 @@ app.get('/blogs', async (c) => {
   // Seed the list for the tag in the URL so SSR markup and hydration agree.
   const queryTag = c.req.query('tag');
   const tag = (BLOG_TAGS as readonly string[]).includes(queryTag ?? '') ? queryTag : undefined;
-  const publishedBlogs: BlogResponse[] = await BlogService.getBlogs(c.env.API_URL, 'PUBLISHED', tag).catch(() => []);
+  const publishedBlogs: BlogResponse[] = await BlogService.getBlogs(c.env.API_URL, tag).catch(() => []);
 
   const htmlContent = renderToString(
     <StaticRouter location={tag ? `${c.req.path}?tag=${encodeURIComponent(tag)}` : c.req.path}>

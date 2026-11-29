@@ -83,9 +83,17 @@ fn create_blog_router(service: Arc<Service>) -> Router {
         .route("/images", post(Handler::upload_blog_image))
         .route("/drafts", post(Handler::create_draft))
         .fallback(api_fallback)
+        .with_state(service.clone());
+
+    // 管理画面用。ハンドラ側で AuthorizedUser + admin ロールを検証する。
+    let admin_blog_routers = Router::new()
+        .route("/", get(Handler::list_admin_blogs))
+        .fallback(api_fallback)
         .with_state(service);
 
-    Router::new().nest("/blogs", blog_routers)
+    Router::new()
+        .nest("/blogs", blog_routers)
+        .nest("/admin/blogs", admin_blog_routers)
 }
 
 // axum's default body limit is 2MB, which GPX files easily exceed.

@@ -19,6 +19,14 @@ type Env = {
 
 const blogs = new Hono<{ Bindings: Env }>();
 
+blogs.get('/', accessAuth, async (c) => {
+    const jwt = c.req.header(JWT_HEADER) ?? "";
+    const tag = c.req.query('tag');
+
+    const resp: BlogResponse[] = await BlogService.getAdminBlogs(c.env.API_URL, jwt, tag);
+    return c.json(resp);
+});
+
 blogs.post('/', async (c) => {
     const apiUrl = c.env.API_URL;
     const { id, title, content, slug, status, tag } = await c.req.json();
@@ -44,6 +52,17 @@ blogs.get('/:id',
 
     const blogWithContent: BlogDetails = await BlogService.getBlogWithContent(c.env.API_URL, c.env.BLOG_BUCKET, id);
     return c.json(blogWithContent);
+});
+
+// 編集画面が読む下書きの Markdown。未公開の本文なので admin のみ。
+blogs.get('/:id/md',
+    zValidator('param', z.object({ id: z.string() })),
+    accessAuth,
+    async (c) => {
+    const { id } = c.req.valid('param');
+    const markdown = await BlogService.getBlogDraft(c.env.BLOG_BUCKET, id);
+
+    return c.json(markdown);
 });
 
 blogs.post('/:id/md',

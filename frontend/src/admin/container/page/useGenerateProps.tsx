@@ -35,7 +35,7 @@ export const useGenerateProps = (): AdminHomeProps & { isLoading: boolean } => {
 
         const fetchData = async () => {
             try {
-                const url = selectedTag ? `/api/blogs?tag=${encodeURIComponent(selectedTag)}` : "/api/blogs";
+                const url = selectedTag ? `/api/admin/blogs?tag=${encodeURIComponent(selectedTag)}` : "/api/admin/blogs";
                 const res = await fetch(url);
                 if (!res.ok) throw new Error("Failed to fetch blogs");
                 const data = (await res.json()) as BlogResponse[];
