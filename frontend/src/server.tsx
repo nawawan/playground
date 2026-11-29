@@ -7,6 +7,8 @@ import BlogContainer from './blog/container/page/blog_id/Container';
 
 import blogs from './backend/pages/blogs';
 import admin from './backend/pages/admin';
+import mobileApi from './backend/pages/mobile/api';
+import mobileAuth from './backend/pages/mobile/auth';
 import activities from './backend/pages/activities';
 import trajectories from './backend/pages/trajectories';
 import travels from './backend/pages/travels';
@@ -185,6 +187,10 @@ app.route('/api/travels', travels);
 app.route('/api/photos', photos);
 app.route('/api/users', users);
 app.route('/api/admin', admin);
+// Android app BFF: sign-in goes through Access (/admin/* is protected), the API
+// takes the app's session token. See backend/mobile/mobileSession.ts.
+app.route('/admin/mobile/auth', mobileAuth);
+app.route('/api/mobile', mobileApi);
 
 app.get('*', (c) => {
   const url = new URL('/', c.req.url);

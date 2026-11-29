@@ -17,6 +17,8 @@ declare namespace Cloudflare {
 		API_URL: string;
         TEAM_DOMAIN: string;
         AUD: string;
+        // secret: 32 random bytes, base64. Seals the Android app's sessions.
+        MOBILE_SESSION_KEY: string;
 	}
 }
 interface Env extends Cloudflare.Env {}
