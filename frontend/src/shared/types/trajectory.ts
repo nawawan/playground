@@ -1,3 +1,8 @@
+// API (Worker の backend/ と trajectory feature) で共有するレスポンス型。
+// feature のドメイン型には依存させない (変換は trajectory/domain/activityMapper.ts)。
+
+export type PhotoPositionSource = "time" | "exif" | "manual";
+
 export type LineString = {
   type: "LineString";
   coordinates: [number, number][];
@@ -41,7 +46,7 @@ export type PhotoResponse = {
     distance_m: number | null;
     lng: number | null;
     lat: number | null;
-    position_source: "time" | "exif" | "manual" | null;
+    position_source: PhotoPositionSource | null;
     taken_at: string | null;
 };
 

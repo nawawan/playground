@@ -1,8 +1,10 @@
+import type { PhotoPositionSource } from "../../shared/types/trajectory";
+
 export type ActivityType = "bike" | "run";
 
 export type LngLat = [number, number];
 
-export type PhotoPositionSource = "time" | "exif" | "manual";
+export type { PhotoPositionSource };
 
 export type TrajectoryPhoto = {
   id: string;
