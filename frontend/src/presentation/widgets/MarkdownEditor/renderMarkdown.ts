@@ -19,17 +19,32 @@ const sanitize = (html: string): string =>
             ...sanitizeHtml.defaults.allowedAttributes,
             code: ['class'],
             span: ['class'],
-            img: ['src', 'alt', 'title', 'width', 'height'],
+            img: ['src', 'alt', 'title', 'width', 'height', 'style'],
             // タスクリスト (- [x]) のチェックボックス。pulldown-cmark は disabled 付きで出力する。
             input: [{ name: 'type', values: ['checkbox'] }, 'checked', 'disabled'],
             // 脚注 ([^1]) の参照と定義をつなぐ id / class。
             sup: ['class'],
-            div: ['class', 'id'],
+            // speech 吹き出し (```speech <character>) はインラインの style でレイアウトしている。
+            div: ['class', 'id', 'style'],
             // 表の列揃え (|:---|)。pulldown-cmark は style="text-align: ..." で出力する。
             th: ['style'],
             td: ['style'],
         },
+        // style は、表の列揃えと speech 吹き出しが使うプロパティだけ通す。
         allowedStyles: {
+            div: {
+                display: [/^flex$/],
+                'align-items': [/^flex-start$/],
+                gap: [/^\d+px$/],
+                border: [/^\d+px solid #[0-9a-f]{3,6}$/i],
+                'border-radius': [/^\d+px$/],
+                padding: [/^\d+px$/],
+            },
+            img: {
+                width: [/^\d+px$/],
+                height: [/^\d+px$/],
+                'border-radius': [/^\d+%$/],
+            },
             th: { 'text-align': [/^(left|center|right)$/] },
             td: { 'text-align': [/^(left|center|right)$/] },
         },

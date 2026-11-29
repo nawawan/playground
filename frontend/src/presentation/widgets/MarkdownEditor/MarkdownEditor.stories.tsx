@@ -79,6 +79,10 @@ plain
 ~~gone~~ text[^1]
 
 [^1]: note
+
+\`\`\`speech nawa
+こんにちは
+\`\`\`
 `;
 
 export const Gfm: Story = {
@@ -100,5 +104,11 @@ export const Gfm: Story = {
         expect(canvasElement.querySelector('input[type="checkbox"][checked]')).not.toBeNull();
         expect(canvasElement.querySelector('del')).toHaveTextContent('gone');
         expect(canvasElement.querySelector('.footnote-definition')).toHaveTextContent('note');
+        // speech 吹き出しは backend と同じ HTML になり、レイアウト用の style が sanitize 後も残る
+        const speech = canvasElement.querySelector<HTMLElement>('.speech');
+        expect(speech).toHaveStyle({ display: 'flex' });
+        expect(speech?.querySelector('img')).toHaveAttribute('src', 'https://image.nawawan.com/characters/nawa.png');
+        expect(speech?.querySelector('img')).toHaveStyle({ width: '64px' });
+        expect(speech?.querySelector('.speech-text')).toHaveTextContent('こんにちは');
     },
 };
