@@ -1,6 +1,5 @@
+import { toTrajectoryPhoto, toTravel } from "./responseMapper";
 import {
-  toTrajectoryPhoto,
-  toTravel,
   type ActivityResponse,
   type PhotoResponse,
   type PhotoUploadItemResponse,

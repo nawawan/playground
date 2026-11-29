@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import * as Sentry from "@sentry/react";
-import { toTrajectoryActivity, type ActivityResponse } from "../../../../../shared/types/trajectory";
+import type { ActivityResponse } from "../../../../../shared/types/trajectory";
+import { toTrajectoryActivity } from "../../helper/responseMapper";
 import { fetchPhotos, fetchTravels } from "../../helper/trajectoryApi";
 import { useTrajectoryPageState } from "../../state/useTrajectoryPageState";
 

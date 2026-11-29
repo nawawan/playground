@@ -1,9 +1,7 @@
-import {
-    type PhotoPositionSource,
-    type TrajectoryActivity,
-    type TrajectoryPhoto,
-    type Travel,
-} from "../../trajectory/domain/types";
+// API (Worker の backend/ と trajectory feature) で共有するレスポンス型。
+// feature のドメイン型には依存させない (変換は trajectory/container/page/helper/responseMapper.ts)。
+
+export type PhotoPositionSource = "time" | "exif" | "manual";
 
 export type LineString = {
   type: "LineString";
@@ -34,31 +32,10 @@ export type LodTrajectoryResponse = {
     elevations?: number[];
 };
 
-export const toTrajectoryActivity = (activity: ActivityResponse): TrajectoryActivity => ({
-    id: activity.id,
-    title: activity.name,
-    type: "bike",
-    subtitle: "",
-    date: activity.start_time,
-    km: activity.distance,
-    gain: activity.elevation_gain,
-    duration: activity.duration.toString(),
-    note: "",
-    color: "var(--accent)",
-    center: activity.trajectory?.coordinates[0] ?? [1, 1],
-    zoom: 1,
-    track: activity.trajectory?.coordinates ?? [],
-    elevation: activity.elevations ?? [],
-    travelId: activity.travel_id ?? null,
-    photos: [],
-});
-
 export type TravelResponse = {
     id: string;
     name: string;
 };
-
-export const toTravel = (travel: TravelResponse): Travel => ({ id: travel.id, name: travel.name });
 
 export type PhotoResponse = {
     id: string;
@@ -79,17 +56,3 @@ export type PhotoUploadItemResponse = {
     photo: PhotoResponse | null;
     error: string | null;
 };
-
-export const toTrajectoryPhoto = (photo: PhotoResponse): TrajectoryPhoto => ({
-    id: photo.id,
-    activityId: photo.activity_id,
-    url: photo.url,
-    thumbnailUrl: photo.thumbnail_url,
-    distanceM: photo.distance_m,
-    lng: photo.lng,
-    lat: photo.lat,
-    source: photo.position_source,
-    takenAt: photo.taken_at,
-    // Resolved against the track that is currently shown (see domain/photoPosition).
-    at: null,
-});
