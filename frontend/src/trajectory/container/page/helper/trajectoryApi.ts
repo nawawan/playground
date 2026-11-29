@@ -1,11 +1,10 @@
-import {
-  toTrajectoryPhoto,
-  toTravel,
-  type ActivityResponse,
-  type PhotoResponse,
-  type PhotoUploadItemResponse,
-  type TravelResponse,
+import type {
+  ActivityResponse,
+  PhotoResponse,
+  PhotoUploadItemResponse,
+  TravelResponse,
 } from "../../../../shared/types/trajectory";
+import { toTrajectoryPhoto, toTravel } from "../../../domain/activityMapper";
 import type { CameraTimeZone, TrajectoryPhoto, Travel } from "../../../domain/types";
 
 const JSON_HEADERS = { "Content-Type": "application/json" };

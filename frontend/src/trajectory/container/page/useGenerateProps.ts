@@ -1,7 +1,7 @@
 import * as Sentry from "@sentry/react";
 import { useMemo, useState } from "react";
 
-import { toTrajectoryPhoto } from "../../../shared/types/trajectory";
+import { toTrajectoryPhoto } from "../../domain/activityMapper";
 import { applyLodOverride } from "../../domain/lod";
 import { distanceFromAt, withPhotos } from "../../domain/photoPosition";
 import { composeTravel, isTravelSelectionId, travelIdOfSelection, travelSelectionId } from "../../domain/travel";
