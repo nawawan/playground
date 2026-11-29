@@ -20,7 +20,7 @@ const useGenerateProps = (article_id: string): MarkdownEditorProps & { loaded: b
                 return;
             }
             try {
-                const res = await fetch(`/api/blogs/${article_id}/md`);
+                const res = await fetch(`/api/admin/blogs/${article_id}/md`);
                 const draft: string = await res.json();
                 setMarkdown(draft);
             } catch (e) {
