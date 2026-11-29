@@ -52,7 +52,7 @@ mod test {
     use super::*;
 
     #[test]
-    fn run_convert(){
+    fn run_convert() {
         let markdown = r#"
 ```speech character1
 Hello
