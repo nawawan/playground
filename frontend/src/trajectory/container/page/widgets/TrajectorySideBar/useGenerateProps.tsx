@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 import * as Sentry from "@sentry/react";
 import type { ActivityResponse } from "../../../../../shared/types/trajectory";
-import { toTrajectoryActivity } from "../../helper/responseMapper";
+import { toTrajectoryActivity } from "../../../../domain/activityMapper";
 import { fetchPhotos, fetchTravels } from "../../helper/trajectoryApi";
 import { useTrajectoryPageState } from "../../state/useTrajectoryPageState";
 
@@ -42,6 +42,7 @@ export const useGenerateProps = () => {
         initializeData();
         initializeTravels();
         initializePhotos();
+        // 初回マウント時のみ取得する(各 setter は毎回再生成されるため依存に入れない)
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
 };

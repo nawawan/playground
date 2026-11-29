@@ -2,8 +2,8 @@ import type {
     ActivityResponse,
     PhotoResponse,
     TravelResponse,
-} from "../../../../shared/types/trajectory";
-import type { TrajectoryActivity, TrajectoryPhoto, Travel } from "../../../domain/types";
+} from "../../shared/types/trajectory";
+import type { TrajectoryActivity, TrajectoryPhoto, Travel } from "./types";
 
 export const toTrajectoryActivity = (activity: ActivityResponse): TrajectoryActivity => ({
     id: activity.id,

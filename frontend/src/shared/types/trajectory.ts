@@ -1,5 +1,5 @@
 // API (Worker の backend/ と trajectory feature) で共有するレスポンス型。
-// feature のドメイン型には依存させない (変換は trajectory/container/page/helper/responseMapper.ts)。
+// feature のドメイン型には依存させない (変換は trajectory/domain/activityMapper.ts)。
 
 export type PhotoPositionSource = "time" | "exif" | "manual";
 

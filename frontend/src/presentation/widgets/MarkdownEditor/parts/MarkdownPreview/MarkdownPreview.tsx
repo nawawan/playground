@@ -1,11 +1,18 @@
+import { useRef } from 'react';
 import { Box } from '@mui/material';
+import { useMermaid } from '../../../../hooks/useMermaid';
 
 export type MarkdownPreviewProps = {
     html: string;
 };
 
-const MarkdownPreview = ({ html }: MarkdownPreviewProps) => (
+const MarkdownPreview = ({ html }: MarkdownPreviewProps) => {
+    const ref = useRef<HTMLDivElement>(null);
+    useMermaid(ref, html);
+
+    return (
     <Box
+        ref={ref}
         sx={{
             flex: 1,
             height: '100%',
@@ -39,9 +46,17 @@ const MarkdownPreview = ({ html }: MarkdownPreviewProps) => (
                 margin: '1rem 0',
                 borderRadius: '4px',
             },
+            '& .mermaid': {
+                display: 'flex',
+                justifyContent: 'center',
+                overflowX: 'auto',
+                my: 2,
+                '& svg': { maxWidth: '100%', height: 'auto' },
+            },
         }}
         dangerouslySetInnerHTML={{ __html: html }}
     />
-);
+    );
+};
 
 export default MarkdownPreview;
