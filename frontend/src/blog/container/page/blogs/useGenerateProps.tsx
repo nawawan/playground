@@ -2,54 +2,15 @@ import { useEffect, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import * as Sentry from "@sentry/react";
 import { type BlogTopProps } from "../../../presentation/page/blogs/BlogTop";
-import EntryList from "../../../presentation/EntryList/EntryList";
-import { type EntryListProps } from "../../../presentation/EntryList/EntryList";
+import EntryList from "../../../../presentation/widgets/EntryList/EntryList";
+import ExternalLinks from "../../../../presentation/widgets/ExternalLinks/ExternalLinks";
 import SiteFooterContainer from "../../../../presentation/widgets/SiteFooter/Container";
+import SiteHeader from "../../../../presentation/widgets/SiteHeader/SiteHeader";
 import { BLOG_TAGS, type BlogResponse } from "../../../../shared/types/blog";
 import { GITHUB_URL, X_URL } from "../../../../shared/constants/links";
+import { BLOG_TAG_TABS, toBlogSections, type BlogSection } from "../../../../helper/BlogSections";
 
-const NO_DATE_SECTION_ID = "ynodate";
-
-const capitalize = (tag: string): string =>
-    tag.charAt(0).toUpperCase() + tag.slice(1).toLowerCase();
-
-const toSections = (data: BlogResponse[]): { sections: EntryListProps["sections"]; years: string[] } => {
-    const dated = data
-        .filter((blog) => blog.published_at)
-        .sort((a, b) => new Date(b.published_at!).getTime() - new Date(a.published_at!).getTime());
-    const undated = data.filter((blog) => !blog.published_at);
-
-    const sections: EntryListProps["sections"] = [];
-    for (const blog of dated) {
-        const date = new Date(blog.published_at!);
-        const year = String(date.getFullYear());
-        const dateLabel = `${String(date.getMonth() + 1).padStart(2, "0")}.${String(date.getDate()).padStart(2, "0")}`;
-        let section = sections.find((s) => s.heading === year);
-        if (!section) {
-            section = { id: `y${year}`, heading: year, entries: [] };
-            sections.push(section);
-        }
-        section.entries.push({
-            id: blog.id,
-            dateLabel,
-            title: blog.title,
-            tagLabel: blog.tag ? capitalize(blog.tag) : undefined,
-        });
-    }
-    if (undated.length > 0) {
-        sections.push({
-            id: NO_DATE_SECTION_ID,
-            heading: "日付なし",
-            entries: undated.map((blog) => ({
-                id: blog.id,
-                dateLabel: "--.--",
-                title: blog.title,
-                tagLabel: blog.tag ? capitalize(blog.tag) : undefined,
-            })),
-        });
-    }
-    return { sections, years: sections.filter((s) => s.id !== NO_DATE_SECTION_ID).map((s) => s.heading) };
-};
+const toSections = (data: BlogResponse[]) => toBlogSections(data, (blog) => `/blogs/${blog.id}`);
 
 export const useGenerateProps = (initialBlogs?: BlogResponse[]): BlogTopProps => {
     const [searchParams, setSearchParams] = useSearchParams();
@@ -58,7 +19,7 @@ export const useGenerateProps = (initialBlogs?: BlogResponse[]): BlogTopProps =>
     const selectedTag = (BLOG_TAGS as readonly string[]).includes(tagParam) ? tagParam : "";
     const seededBlogs = initialBlogs ?? (typeof window !== "undefined" ? window.__BLOG_LIST_INITIAL_DATA__ : undefined);
     const [seeded] = useState(() => (seededBlogs ? toSections(seededBlogs) : undefined));
-    const [sections, setSections] = useState<EntryListProps["sections"]>(seeded?.sections ?? []);
+    const [sections, setSections] = useState<BlogSection[]>(seeded?.sections ?? []);
     const [years, setYears] = useState<string[]>(seeded?.years ?? []);
     const [isFetching, setIsFetching] = useState(false);
 
@@ -124,16 +85,18 @@ export const useGenerateProps = (initialBlogs?: BlogResponse[]): BlogTopProps =>
     };
 
     return {
-        tabs: [
-            { value: "", label: "すべて" },
-            ...BLOG_TAGS.map((tag) => ({ value: tag, label: capitalize(tag) })),
-        ],
+        tabs: BLOG_TAG_TABS,
         selectedTag,
         onTagFilterChange: handleTagFilterChange,
         years: years.map((year) => ({ year, href: `#y${year}` })),
         isFetching,
-        githubUrl: GITHUB_URL,
-        xUrl: X_URL,
+        header: (
+            <SiteHeader
+                homeTo="/"
+                homeLabel="home"
+                actions={<ExternalLinks githubUrl={GITHUB_URL} xUrl={X_URL} />}
+            />
+        ),
         entryList: <EntryList sections={sections} />,
         footer: <SiteFooterContainer />,
     };
