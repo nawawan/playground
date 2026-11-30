@@ -13,15 +13,20 @@ type Story = StoryObj<typeof meta>;
 export const Default: Story = {
   args: {
     values: { thumbnail: "", summary: "自己紹介と経歴のダミーです。\n2行目。", place: "Tokyo" },
+    isEditing: false,
   },
 };
 
 export const Empty: Story = {
-  args: { values: { thumbnail: "", summary: "", place: "" } },
+  args: { values: { thumbnail: "", summary: "", place: "" }, isEditing: false },
+};
+
+export const Editing: Story = {
+  args: { ...Default.args, isEditing: true },
 };
 
 export const Saving: Story = {
-  args: { ...Default.args, isSaving: true },
+  args: { ...Editing.args, isSaving: true },
 };
 
 export const Saved: Story = {
@@ -29,5 +34,5 @@ export const Saved: Story = {
 };
 
 export const SaveFailed: Story = {
-  args: { ...Default.args, notice: { type: "error", message: "保存に失敗しました" } },
+  args: { ...Editing.args, notice: { type: "error", message: "保存に失敗しました" } },
 };

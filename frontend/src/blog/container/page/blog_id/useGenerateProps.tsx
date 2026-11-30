@@ -5,6 +5,10 @@ import * as Sentry from "@sentry/react";
 import type { BlogProps } from "../../../presentation/page/blog_id/Blog";
 import SidebarContainer from "../blogs/widgets/Sidebar/Container";
 import MarkdownHtml from "../../../presentation/MarkdownHtml/MarkdownHtml";
+import ExternalLinks from "../../../../presentation/widgets/ExternalLinks/ExternalLinks";
+import SiteHeader from "../../../../presentation/widgets/SiteHeader/SiteHeader";
+import SiteFooterContainer from "../../../../presentation/widgets/SiteFooter/Container";
+import { GITHUB_URL, X_URL } from "../../../../shared/constants/links";
 import { type BlogDetails, type BlogNotFoundReason } from "../../../../shared/types/blog";
 
 const useGenerateProps = (initialBlog?: BlogDetails, initialNotFoundReason?: BlogNotFoundReason): BlogProps & { isLoading: boolean } => {
@@ -59,12 +63,24 @@ const useGenerateProps = (initialBlog?: BlogDetails, initialNotFoundReason?: Blo
         fetchBlog();
     }, [blogId]);
 
+    const frame = {
+        header: (
+            <SiteHeader
+                homeTo="/"
+                homeLabel="home"
+                actions={<ExternalLinks githubUrl={GITHUB_URL} xUrl={X_URL} />}
+            />
+        ),
+        footer: <SiteFooterContainer />,
+    };
+
     if (!blog || !blog.content_html) {
         const isUnpublished = notFoundReason === "unpublished";
         return {
             title: isUnpublished ? "この記事は公開されていません" : "記事が見つかりません",
             content: isUnpublished ? "この記事は公開されていません。" : "指定された記事は見つかりませんでした。",
             sidebar: <SidebarContainer />,
+            ...frame,
             isLoading,
         };
     }
@@ -73,6 +89,7 @@ const useGenerateProps = (initialBlog?: BlogDetails, initialNotFoundReason?: Blo
         title: blog.title || "No Title",
         content: <MarkdownHtml htmlBody={blog.content_html} />,
         sidebar: <SidebarContainer />,
+        ...frame,
         isLoading,
     }
 }
