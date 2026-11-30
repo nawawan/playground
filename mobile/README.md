@@ -1,4 +1,4 @@
-# nawawan trajectory (Android)
+# nawawan trajectory (Android / iOS)
 
 React Native 版の trajectory 画面。Web 版 (`frontend/src/trajectory`) の閲覧機能と、写真アップロードを移植したもの（travel 編集・写真の手動配置/削除は未対応）。
 
@@ -43,8 +43,22 @@ src/
 npm install
 npm start            # Metro
 npm run android      # ビルドしてエミュレータ / 実機にインストール
+npm run ios          # ビルドして iOS シミュレータで起動（先に下の pod install）
 npm test             # domain のユニットテスト
 npm run lint && npx tsc --noEmit
 ```
 
 Android Studio で開く場合は `mobile/android` を開く（Metro は別途 `npm start`）。
+
+### iOS
+
+Xcode と CocoaPods（`brew install cocoapods`）が必要。
+
+```sh
+cd ios && pod install   # 初回・ネイティブ依存を変えたとき
+```
+
+Xcode で開く場合は `mobile/ios/NawawanTrajectory.xcworkspace`（`.xcodeproj` ではない）。
+
+- `Podfile` の `post_install` で `$MLRN.post_install(installer)` を呼ぶ。MapLibre のネイティブ SDK は Swift Package として追加されるため、これがないと `MapLibre/MapLibre.h` が見つからない。
+- 同じく `post_install` で、iOS 9.0 のまま残る Pod ターゲット（image-picker の privacy バンドル）の deployment target を RN の最小バージョンに揃えている。Xcode 27 ではエラーになるため。
