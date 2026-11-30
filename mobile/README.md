@@ -47,4 +47,4 @@ npm test             # domain のユニットテスト
 npm run lint && npx tsc --noEmit
 ```
 
-Android Studio で開く場合は `android/android` を開く（Metro は別途 `npm start`）。
+Android Studio で開く場合は `mobile/android` を開く（Metro は別途 `npm start`）。
