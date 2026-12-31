@@ -1,96 +1,66 @@
-import { Box, Button, ButtonBase, LinearProgress, Stack, Tab, Tabs, Typography } from "@mui/material";
-import EditIcon from "@mui/icons-material/Edit";
-import { BLOG_TAGS } from "../../../shared/types/blog";
+import { Box, ButtonBase, Typography } from "@mui/material";
+import type { ReactNode } from "react";
+import FilterBar, { type FilterBarProps } from "../../../presentation/widgets/FilterBar/FilterBar";
+import { BUTTON_BORDER_COLOR } from "../../../presentation/theme/theme";
 
-export type Blog = {
-  id: string;
-  title: string;
-  date: string;
-  tag?: string;
-};
-
-export type AdminHomeProps = {
-  posts: Blog[];
-  selectedTag: string;
-  onProfileClick?: () => void;
+export type AdminHomeProps = FilterBarProps & {
+  header: ReactNode;
+  entryList: ReactNode;
+  footer: ReactNode;
   onWriteClick?: () => void;
-  onPostClick?: (id: string, title: string) => void;
-  onTagFilterChange?: (tag: string) => void;
-  isFetching?: boolean;
 };
 
-function AdminHome(props: AdminHomeProps) {
-  const { posts, selectedTag, onProfileClick, onWriteClick, onPostClick, onTagFilterChange, isFetching } = props;
+const pillSx = {
+  display: "inline-flex",
+  alignItems: "center",
+  minHeight: 44,
+  px: "18px",
+  border: `1px solid ${BUTTON_BORDER_COLOR}`,
+  borderRadius: "999px",
+  fontSize: 14,
+  fontWeight: 500,
+  color: "text.primary",
+  "&:hover": { borderColor: "primary.main", color: "primary.main" },
+} as const;
+
+const AdminHome = (props: AdminHomeProps) => {
+  const { header, entryList, footer, onWriteClick, ...filterBarProps } = props;
 
   return (
-    <Box sx={{ p: 4 }}>
-      <Box
-        sx={{
-          display: "flex",
-          justifyContent: "space-between",
-          alignItems: "center",
-          mb: 4,
-        }}
-      >
-        <Typography variant="h5" fontWeight={600}>
-          ブログ一覧
-        </Typography>
-        <Button color="inherit" onClick={onProfileClick}>
-          ← プロフィール
-        </Button>
-        <Button
-          variant="outlined"
-          startIcon={<EditIcon />}
-          onClick={onWriteClick}
-        >
+    <Box
+      sx={{
+        maxWidth: 800,
+        mx: "auto",
+        px: "24px",
+        py: "48px",
+        boxSizing: "border-box",
+        display: "flex",
+        flexDirection: "column",
+        gap: "48px",
+      }}
+    >
+      {header}
+
+      <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "flex-end", flexWrap: "wrap", gap: 2 }}>
+        <Box>
+          <Typography component="h1" sx={{ fontSize: 32, fontWeight: 700, letterSpacing: "-0.02em", lineHeight: 1.2 }}>
+            Blog
+          </Typography>
+          <Typography sx={{ mt: "8px", fontSize: 15, color: "text.secondary" }}>
+            記事の管理
+          </Typography>
+        </Box>
+        <ButtonBase onClick={onWriteClick} sx={pillSx}>
           ブログを書く
-        </Button>
+        </ButtonBase>
       </Box>
-      <Stack sx={{ mb: 3 }}>
-        <Tabs
-          value={selectedTag}
-          onChange={(_, value: string) => onTagFilterChange?.(value)}
-          sx={{ borderBottom: 1, borderColor: "divider" }}
-        >
-          <Tab label="一覧" value="" />
-          {BLOG_TAGS.map((tag) => (
-            <Tab key={tag} label={tag} value={tag} />
-          ))}
-        </Tabs>
-        {isFetching && <LinearProgress />}
-      </Stack>
-      <Box
-        sx={{
-          display: "grid",
-          gridTemplateColumns: "repeat(4, 1fr)",
-          gap: 2,
-        }}
-      >
-        {posts.map((post) => (
-          <ButtonBase
-            key={post.id}
-            onClick={() => onPostClick?.(post.id, post.title)}
-            sx={{
-              display: "block",
-              width: "100%",
-              textAlign: "left",
-              bgcolor: "grey.300",
-              px: 2,
-              py: 2,
-              borderRadius: 1,
-            }}
-          >
-            <Typography variant="subtitle1" fontWeight={600}>
-              {post.title}
-            </Typography>
-            <Typography variant="body2" color="text.secondary">
-              {post.date}
-            </Typography>
-          </ButtonBase>
-        ))}
-      </Box>
+
+      <FilterBar {...filterBarProps} />
+
+      {entryList}
+      {footer}
     </Box>
   );
-}
+};
 
 export default AdminHome;

@@ -2,9 +2,11 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { MemoryRouter } from 'react-router-dom';
 
 import BlogTop from './BlogTop';
-import EntryList from "../../EntryList/EntryList";
-import * as EntryListStories from "../../EntryList/EntryList.stories";
+import EntryList from "../../../../presentation/widgets/EntryList/EntryList";
+import * as EntryListStories from "../../../../presentation/widgets/EntryList/EntryList.stories";
 import SiteFooter from "../../../../presentation/widgets/SiteFooter/SiteFooter";
+import SiteHeader from "../../../../presentation/widgets/SiteHeader/SiteHeader";
+import ExternalLinks from "../../../../presentation/widgets/ExternalLinks/ExternalLinks";
 
 const meta = {
     decorators: [(Story) => <MemoryRouter><Story /></MemoryRouter>],
@@ -23,8 +25,13 @@ const meta = {
             { year: "2026", href: "#y2026" },
             { year: "2025", href: "#y2025" },
         ],
-        githubUrl: "https://github.com/nawawan",
-        xUrl: "https://x.com/nawawan_kpr",
+        header: (
+            <SiteHeader
+                homeTo="/"
+                homeLabel="home"
+                actions={<ExternalLinks githubUrl="https://github.com/nawawan" xUrl="https://x.com/nawawan_kpr" />}
+            />
+        ),
         entryList: <EntryList {...EntryListStories.Default.args} />,
         footer: <SiteFooter year={2026} />,
     },

@@ -7,6 +7,7 @@ import type { UserProfile } from "../../../../shared/types/user";
 import { PROFILE_USER_NAME } from "../../../../shared/constants/user";
 
 type Notice = AdminProfileProps["notice"];
+type Values = AdminProfileProps["values"];
 
 export const useGenerateProps = (): AdminProfileProps & { isLoading: boolean } => {
     const navigate = useNavigate();
@@ -17,6 +18,15 @@ export const useGenerateProps = (): AdminProfileProps & { isLoading: boolean } =
     const [isSaving, setIsSaving] = useState(false);
     const [isUploading, setIsUploading] = useState(false);
     const [notice, setNotice] = useState<Notice>(undefined);
+    const [isEditing, setIsEditing] = useState(false);
+    // 最後に取得・保存できた値。キャンセル時にここへ戻す
+    const [savedValues, setSavedValues] = useState<Values>({ thumbnail: "", summary: "", place: "" });
+
+    const applyValues = (values: Values) => {
+        setThumbnail(values.thumbnail);
+        setSummary(values.summary);
+        setPlace(values.place);
+    };
 
     useEffect(() => {
         let cancelled = false;
@@ -26,9 +36,15 @@ export const useGenerateProps = (): AdminProfileProps & { isLoading: boolean } =
                 if (!res.ok) throw new Error("Failed to fetch user");
                 const user = (await res.json()) as UserProfile;
                 if (cancelled) return;
-                setThumbnail(user.thumbnail ?? "");
-                setSummary(user.summary ?? "");
-                setPlace(user.place ?? "");
+                const values = {
+                    thumbnail: user.thumbnail ?? "",
+                    summary: user.summary ?? "",
+                    place: user.place ?? "",
+                };
+                setThumbnail(values.thumbnail);
+                setSummary(values.summary);
+                setPlace(values.place);
+                setSavedValues(values);
             } catch (e) {
                 Sentry.captureException(e);
                 if (!cancelled) setNotice({ type: "error", message: "プロフィールの取得に失敗しました" });
@@ -76,6 +92,8 @@ export const useGenerateProps = (): AdminProfileProps & { isLoading: boolean } =
                 }),
             });
             if (!res.ok) throw new Error("Failed to update user");
+            setSavedValues({ thumbnail, summary, place });
+            setIsEditing(false);
             setNotice({ type: "success", message: "保存しました" });
         } catch (e) {
             Sentry.captureException(e);
@@ -87,16 +105,27 @@ export const useGenerateProps = (): AdminProfileProps & { isLoading: boolean } =
 
     return {
         values: { thumbnail, summary, place },
+        isEditing,
         isLoading,
         isSaving,
         isUploading,
         notice,
+        onEditClick: () => {
+            setNotice(undefined);
+            setIsEditing(true);
+        },
+        onCancelClick: () => {
+            applyValues(savedValues);
+            setNotice(undefined);
+            setIsEditing(false);
+        },
         onThumbnailSelect,
         onThumbnailClear: () => setThumbnail(""),
         onPlaceChange: setPlace,
         onSummaryChange: setSummary,
         onSave,
         onBlogsClick: () => navigate("/admin/blogs"),
+        onTrajectoryClick: () => navigate("/admin/trajectory"),
     };
 };
 

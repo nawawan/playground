@@ -1,11 +1,14 @@
 import { Box } from '@mui/material';
+import type { ReactNode } from 'react';
 
 export type EditBlogProps = {
-  Editor: React.ReactNode;
+  Editor: ReactNode;
+  header: ReactNode;
+  footer: ReactNode;
 };
 
 const EditBlog = (props: EditBlogProps) => {
-  const { Editor } = props;
+  const { Editor, header, footer } = props;
   return (
     <Box
       sx={{
@@ -18,7 +21,9 @@ const EditBlog = (props: EditBlogProps) => {
         left: 0,
       }}
     >
-      {Editor}
+      <Box sx={{ px: '24px', pt: '8px' }}>{header}</Box>
+      <Box sx={{ flex: 1, minHeight: 0 }}>{Editor}</Box>
+      <Box sx={{ px: '24px', pb: '8px' }}>{footer}</Box>
     </Box>
   );
 };

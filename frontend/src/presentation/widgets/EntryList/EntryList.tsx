@@ -7,6 +7,7 @@ export type EntryListProps = {
     heading: string;
     entries: {
       id: string;
+      to: string;
       dateLabel: string;
       title: string;
       tagLabel?: string;
@@ -31,7 +32,7 @@ export const EntryList = (props: EntryListProps) => {
               <Box component="li" key={entry.id}>
                 <Box
                   component={Link}
-                  to={`/blogs/${entry.id}`}
+                  to={entry.to}
                   sx={{
                     display: "grid",
                     gridTemplateColumns: { xs: "56px minmax(0, 1fr)", sm: "64px minmax(0, 1fr) auto" },
